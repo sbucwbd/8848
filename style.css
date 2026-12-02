@@ -1,0 +1,248 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #101019;
+  color: #fff5e6;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* The picture fills the browser window. */
+#story {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+#scene {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+#art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  user-select: none;
+  transform-origin: 52.6% 28%;
+}
+
+#art.zoom-in {
+  transform: scale(2.8);
+  transition: transform 550ms ease-in;
+}
+
+/* Hotspots are invisible. Only the pointer changes on hover. */
+#target {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (any-hover: hover) and (any-pointer: fine) {
+  #target:hover {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='32' viewBox='0 0 30 32'%3E%3Cpath d='M3 2 L3 25 L9 19 L14 29 L19 26 L14 17 L24 17 Z' fill='white' stroke='%23171717' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E") 3 2, pointer;
+  }
+}
+
+#target:focus-visible {
+  outline: 2px solid white;
+  border-radius: 50%;
+}
+
+/* The two hazard lights blink together in the roadside scene. */
+.hazard {
+  display: none;
+  position: absolute;
+  top: 59%;
+  width: 3.3%;
+  height: 1.8%;
+  border-radius: 50%;
+  background: #ffd174;
+  box-shadow: 0 0 14px 5px #ff9f20;
+  pointer-events: none;
+}
+
+.hazard-left {
+  left: 6.7%;
+}
+
+.hazard-right {
+  left: 40.3%;
+}
+
+#scene[data-scene="roadside"] .hazard {
+  display: block;
+  animation: blink 1.2s ease-in-out infinite;
+}
+
+@keyframes blink {
+  0%, 100% {
+    opacity: 0;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+/* The glass slides down once, when the officer reaches the window. */
+.window-frame {
+  display: none;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  clip-path: polygon(
+    22% 72%,
+    35% 49%,
+    44% 40%,
+    52% 37%,
+    68% 38%,
+    68% 70%
+  );
+}
+
+#scene[data-scene="conversation"] .window-frame {
+  display: block;
+}
+
+.window-glass {
+  position: absolute;
+  inset: 36% 30% 27% 20%;
+  background: linear-gradient(130deg, #121729, #343c55, #151c2c);
+  animation: lower-window 1s ease-in-out forwards;
+}
+
+@keyframes lower-window {
+  to {
+    transform: translateY(110%);
+  }
+}
+
+/* All dialogue and instructions are centered at the bottom. */
+.captions {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.captions p {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0;
+  padding: 7px 12px;
+  border-radius: 6px;
+  background: rgb(16 15 25 / 90%);
+}
+
+.captions p:empty {
+  display: none;
+}
+
+#line {
+  font-size: clamp(1.1rem, 2vw, 1.55rem);
+  line-height: 1.35;
+}
+
+#hint {
+  color: #e5ddd3;
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+
+/* Rev meter for the press-and-hold gas pedal. */
+#rev {
+  width: min(260px, 70vw);
+  height: 10px;
+  border: 1px solid #aa9784;
+  border-radius: 5px;
+  background: rgb(16 15 25 / 90%);
+  overflow: hidden;
+}
+
+#rev-fill {
+  width: 0;
+  height: 100%;
+  background: linear-gradient(90deg, #ffd174, #ff9f20);
+}
+
+#rev.redline #rev-fill {
+  background: linear-gradient(90deg, #ff9f20, #ff3b2f);
+}
+
+#target {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* The picture shakes slightly while the engine revs. */
+#scene.revving #art {
+  animation: rumble 90ms linear infinite;
+}
+
+@keyframes rumble {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(-2px, 1px); }
+  75% { transform: translate(2px, -1px); }
+}
+
+#replay {
+  margin-top: 4px;
+  padding: 8px 14px;
+  border: 1px solid #aa9784;
+  border-radius: 5px;
+  background: #171520;
+  color: #fff5e6;
+  font: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #art.zoom-in {
+    transform: none;
+    transition: none;
+  }
+
+  .window-glass {
+    animation-duration: 0.01s;
+  }
+
+  #scene[data-scene="roadside"] .hazard {
+    animation: none;
+  }
+
+  #scene.revving #art {
+    animation: none;
+  }
+}

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tokyo Night Driving | Tigo</title>
+
+  <link rel="stylesheet" href="./style.css">
+  <script src="./script.js" defer></script>
+</head>
+
+<body>
+  <main id="story" aria-label="Tokyo Night Driving, an interactive story">
+    <div id="scene" data-scene="driving">
+      <img
+        id="art"
+        src="./pictures/tigo driving.png"
+        alt="Tigo drives his black Nissan 370Z through Tokyo at night."
+        draggable="false"
+      >
+
+      <span class="hazard hazard-left" aria-hidden="true"></span>
+      <span class="hazard hazard-right" aria-hidden="true"></span>
+
+      <div class="window-frame" aria-hidden="true">
+        <div class="window-glass"></div>
+      </div>
+
+      <!-- This transparent button moves to the active object. -->
+      <button id="target" type="button" hidden></button>
+    </div>
+
+    <div class="captions">
+      <p id="line" aria-live="polite"></p >
+      <p id="hint" aria-live="polite"></p >
+      <div id="rev" role="progressbar" aria-label="Engine revs"
+           aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden>
+        <div id="rev-fill"></div>
+      </div>
+      <button id="replay" type="button" hidden>Play again</button>
+    </div>
+  </main>
+</body>
+</html>
