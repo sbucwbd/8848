@@ -46,24 +46,22 @@ for (const frame of Object.values(frames)) {
 }
 
 let currentFrame = frames.driving;
-let focusX = 0.5;
-let focusY = 0.5;
 
 // The picture and its hotspot scale together.
-// On narrow screens, the crop follows the active object.
+// Center the entire illustration within the available viewport.
 function fitScene() {
   const image = currentFrame.image;
   const ratio = image.naturalWidth > 0
     ? image.naturalWidth / image.naturalHeight
     : 16 / 9;
 
-  const width = Math.max(story.clientWidth, story.clientHeight * ratio);
+  const width = Math.min(story.clientWidth, story.clientHeight * ratio);
   const height = width / ratio;
 
   scene.style.width = width + "px";
   scene.style.height = height + "px";
-  scene.style.left = (story.clientWidth - width) * focusX + "px";
-  scene.style.top = (story.clientHeight - height) * focusY + "px";
+  scene.style.left = (story.clientWidth - width) / 2 + "px";
+  scene.style.top = (story.clientHeight - height) / 2 + "px";
 }
 
 window.addEventListener("resize", fitScene);
@@ -73,9 +71,6 @@ art.addEventListener("load", fitScene);
 function showFrame(name, caption = "") {
   currentFrame = frames[name];
   scene.dataset.scene = name;
-
-  focusX = 0.5;
-  focusY = 0.5;
 
   art.classList.remove("zoom-in");
   art.src = currentFrame.image.src;
@@ -89,9 +84,9 @@ function showFrame(name, caption = "") {
   fitScene();
 }
 
-// ---- Press-and-hold interaction (used for the gas pedal) ----
-const HOLD_MS = 1500;   // time needed to fill the bar
-let revLevel = 0;       // 0 to 1
+// Press-and-hold interaction for the gas pedal.
+const HOLD_MS = 1500;
+let revLevel = 0;
 let holding = false;
 let revFrame = null;
 
@@ -101,7 +96,7 @@ function updateRev() {
   rev.classList.toggle("redline", revLevel > 0.75);
 }
 
-// Remove every hold listener so other scenes go back to normal clicks.
+// Remove hold listeners so other scenes can use normal clicks.
 function clearHold() {
   if (revFrame) cancelAnimationFrame(revFrame);
   revFrame = null;
@@ -119,8 +114,7 @@ function clearHold() {
   target.oncontextmenu = null;
 }
 
-// Like setHotspot, but the viewer must hold the button until the bar fills.
-// Letting go early makes the bar drain back down.
+// Hold until the bar fills. Releasing early lets the bar drain.
 function setHoldHotspot(label, x, y, width, height, action, visibleHint = label) {
   setHotspot(label, x, y, width, height, () => {}, visibleHint);
   target.onclick = null;
@@ -153,6 +147,7 @@ function setHoldHotspot(label, x, y, width, height, action, visibleHint = label)
     event.preventDefault();
     holding = true;
     scene.classList.add("revving");
+
     if (!revFrame) {
       last = null;
       revFrame = requestAnimationFrame(tick);
@@ -183,10 +178,7 @@ function setHoldHotspot(label, x, y, width, height, action, visibleHint = label)
 }
 
 // Position one clickable area over an object in the artwork.
-// A button can have an accessible label even with no visible hint.
 function setHotspot(label, x, y, width, height, action, visibleHint = label) {
-  focusX = x / 100;
-  focusY = y / 100;
   fitScene();
 
   target.style.left = x + "%";
@@ -205,7 +197,6 @@ function setHotspot(label, x, y, width, height, action, visibleHint = label) {
   };
 }
 
-// Opening: the viewer looks in the rearview mirror.
 function startStory() {
   replay.hidden = true;
   showFrame("driving", "tokyo night driving...");
@@ -228,7 +219,6 @@ function lookInMirror() {
   }, 550);
 }
 
-// Roadside: click the closed driver's window.
 function showRoadside() {
   showFrame("roadside");
 
@@ -239,7 +229,6 @@ function showRoadside() {
   );
 }
 
-// Dialogue: click the officer, then click Tigo.
 function showConversation() {
   showFrame("conversation");
 
@@ -255,13 +244,11 @@ function officerSpeaks() {
   setHotspot("Hear Tigo's reply", 46, 49, 12, 15, tigoReplies, "");
 }
 
-// Tigo changes pose at the same moment his reply appears.
 function tigoReplies() {
   showFrame("argue", "I wasn’t speeding…");
   setTimeout(showPedal, 2200);
 }
 
-// The pedal scene waits here until the viewer holds the gas.
 function showPedal() {
   showFrame("pedal");
 
@@ -273,7 +260,6 @@ function showPedal() {
   );
 }
 
-// The punchline belongs to the getaway image.
 function showEscape() {
   showFrame("escape", "I just tapped the gas a few more times.");
   replay.hidden = false;
